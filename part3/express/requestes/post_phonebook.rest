@@ -1,5 +1,6 @@
 ### POST request
-POST http://localhost:3001/api/persons
+# POST http://localhost:3001/api/persons
+POST https://express.fly.dev/api/persons
 Content-Type: application/json
 
 {

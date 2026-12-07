@@ -1,12 +1,16 @@
 const express = require("express");
+// const cors = require('cors')
+
 const app = express();
+// app.use(cors())
 const morgan = require('morgan')
 
 morgan.token('body', req => JSON.stringify(req.body))
 
 app.use(express.json());
 app.use(morgan('tiny :body'))
-
+app.use(morgan('dev'))
+app.use(express.static('dist'))
 
 {/*3.1: Phonebook backend step 1
 Implement a Node application that returns a hardcoded list of phonebook entries from the address http://localhost:3001/api/persons.
@@ -137,8 +141,10 @@ app.post("/api/persons", (req, res) => {
   res.json(newPhoneBook)
 })
 
-const PORT = 3001;
+const PORT = process.env.PORT || 3001
 
-app.listen(PORT);
+app.listen(PORT, () =>
+  console.log("app is running on port", PORT)
+);
 
-console.log("app is running on port", PORT);
+// 
