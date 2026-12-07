@@ -65,6 +65,12 @@ https://fullstackopen.com/
 
 ---
 
+## 🌐 Deployed Applications
+
+- Phonebook backend (Part 3): https://express.fly.dev/
+
+---
+
 ## 📌 Notes
 
 - The early parts demonstrate fundamental web concepts (browser/server interaction, HTTP, DOM).
