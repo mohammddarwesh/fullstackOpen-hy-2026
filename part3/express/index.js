@@ -1,8 +1,10 @@
+require('dotenv').config()
 const express = require("express");
 // const cors = require('cors')
 
 const app = express();
 // app.use(cors())
+const { phonebook, createPhonebook, getPhonebooks: phonebooks, getPhonebookByID } = require('./models/phonebook.js')
 const morgan = require('morgan')
 
 morgan.token('body', req => JSON.stringify(req.body))
@@ -16,38 +18,41 @@ app.use(express.static('dist'))
 Implement a Node application that returns a hardcoded list of phonebook entries from the address http://localhost:3001/api/persons.
 
 Data: */}
-let phonebook = [
-  {
-    id: "1",
-    name: "Arto Hellas",
-    number: "040-123456",
-  },
-  {
-    id: "2",
-    name: "Ada Lovelace",
-    number: "39-44-5323523",
-  },
-  {
-    id: "3",
-    name: "Dan Abramov",
-    number: "12-43-234345",
-  },
-  {
-    id: "4",
-    name: "Mary Poppendieck",
-    number: "39-23-6423122",
-  },
-];
+// let phonebook = [
+//   {
+//     id: "1",
+//     name: "Arto Hellas",
+//     number: "040-123456",
+//   },
+//   {
+//     id: "2",
+//     name: "Ada Lovelace",
+//     number: "39-44-5323523",
+//   },
+//   {
+//     id: "3",
+//     name: "Dan Abramov",
+//     number: "12-43-234345",
+//   },
+//   {
+//     id: "4",
+//     name: "Mary Poppendieck",
+//     number: "39-23-6423122",
+//   },
+// ];
 
-app.get("/api/persons", (_req, res) => {
-  res.json(phonebook);
+app.get("/api/persons", async (_req, res) => {
+  const phoneBooks = await phonebooks()
+  console.log("phonebooks mainjs", JSON.stringify(phoneBooks))
+  res.json(phoneBooks);
 });
 {/*3.2: Phonebook backend step 2
 Implement a page at the address http://localhost:3001/info that looks roughly like this:
 
 The page has to show the time that the request was received and how many entries are in the phonebook at the time of processing the request. */}
-app.get("/info", (_req, res) => {
-  const entriesCount = phonebook.length;
+app.get("/info", async (_req, res) => {
+  const entries = await phonebooks();
+  const entriesCount = entries.length
   const time = new Date();
   console.log(time);
   res.send(
@@ -64,10 +69,10 @@ app.get("/info", (_req, res) => {
 
 // If an entry for the given id is not found, the server has to respond with the appropriate status code.
 
-app.get("/api/persons/:id", (req, res) => {
+app.get("/api/persons/:id", async (req, res) => {
   const id = req.params.id
   console.log(id)
-  const phoneBook = phonebook.find(e => e.id === id)
+  const phoneBook = await getPhonebookByID(id)
   console.log(phoneBook)
   if (!phoneBook) return res.status(404).send({ error: "person does not exist" })
 
@@ -82,13 +87,13 @@ Implement functionality that makes it possible to delete a single phonebook entr
 
 Test that your functionality works with either Postman or the Visual Studio Code REST client. */}
 
-app.delete("/api/persons/:id", (req, res) => {
+app.delete("/api/persons/:id", async (req, res) => {
   const id = req.params.id
   // console.log(id)
   // const isExist = phonebook.find(e => e.id === id)
   // console.log("isExist", isExist)
   // if (!isExist) return res.status(404).end()
-  phonebook = phonebook.filter(e => e.id !== id)
+  phonebook = phonebooks.filter(e => e.id !== id)
   console.log("phonebook", phonebook)
 
   res.status(204).end()
@@ -111,8 +116,8 @@ Respond to requests like these with the appropriate status code, and also send b
 { error: 'name must be unique' }*/}
 
 
-app.post("/api/persons", (req, res) => {
-  const id = Math.random().toString(36).substr(2, 9);
+app.post("/api/persons", async (req, res) => {
+  // const id = Math.random().toString(36).substr(2, 9);
   const { name, number } = req.body
   const missing = [];
 
@@ -125,20 +130,20 @@ app.post("/api/persons", (req, res) => {
     });
   }
   // Check for duplicate name
-  if (phonebook.some(p => p.name === name)) {
-    return res.status(400).json({
-      error: "name must be unique"
-    });
-  }
-  const newPhoneBook = {
-    id,
-    name,
-    number
-  }
+  // if (await phonebooks().some(p => p.name === name)) {
+  //   return res.status(400).json({
+  //     error: "name must be unique"
+  //   });
+  // }
+  // const newPhoneBook = {
+  //   id,
+  //   name,
+  //   number
+  // }
 
-  phonebook.push(newPhoneBook)
-  console.log("phonebook", phonebook)
-  res.json(newPhoneBook)
+  const created = await createPhonebook(name, number)
+  console.log(" created phonebook", created)
+  res.json(created)
 })
 
 const PORT = process.env.PORT || 3001
